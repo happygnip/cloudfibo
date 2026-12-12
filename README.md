@@ -73,23 +73,33 @@ CloudFibo 用一套资源模型贯通基础设施接入、资产管理、服务�
 
 ## 快速开始
 
-CloudFibo 提供 Docker Compose 单机部署方式。正式安装包通过 GitHub Releases 发布，并同步存储到阿里云 OSS：
+当前已验证离线版本：**v3.5.5-build.2026121202**（2026-12-12），通过阿里云 OSS 公开下载：
 
+- [Wiki 文档中心](https://github.com/happygnip/cloudfibo/wiki)
 - [Docker Compose 完整部署说明](docs/DEPLOYMENT.md)
-- [v3.3.5-build.2026070801 离线镜像包](https://cloudfibo-release.oss-cn-beijing.aliyuncs.com/compose/3.3.5/v3.3.5-build.2026070801/cloudfibo-compose-v3.3.5-build.2026070801.tar)
+- [部署目录包（tar.gz）](https://cloudfibo-release.oss-cn-beijing.aliyuncs.com/compose/3.5.5/v3.5.5-build.2026121202/cloudfibo-compose-v3.5.5-build.2026121202.tar.gz)
+- [离线镜像包（约 2.6 GiB）](https://cloudfibo-release.oss-cn-beijing.aliyuncs.com/compose/3.5.5/v3.5.5-build.2026121202/cloudfibo-compose-v3.5.5-build.2026121202.tar)
+- [镜像清单](https://cloudfibo-release.oss-cn-beijing.aliyuncs.com/compose/3.5.5/v3.5.5-build.2026121202/cloudfibo-compose-v3.5.5-build.2026121202-images.txt) · [SHA-256 校验文件](https://cloudfibo-release.oss-cn-beijing.aliyuncs.com/compose/3.5.5/v3.5.5-build.2026121202/cloudfibo-compose-v3.5.5-build.2026121202-SHA256SUMS.txt)
+
+将以上四个发布文件下载到同一目录。目标机需预先安装 Docker Engine、Compose 插件和 OpenSSL；完整离线步骤及 Windows 用法见部署说明。
 
 ```bash
-# 下载并解压 Release 或 OSS 中的 cloudfibo-compose-<version>.tar.gz
-cd deploy/docker-compose
+VERSION=v3.5.5-build.2026121202
+sha256sum -c "cloudfibo-compose-${VERSION}-SHA256SUMS.txt" || exit 1
+tar -xzf "cloudfibo-compose-${VERSION}.tar.gz" || exit 1
+cd "cloudfibo-compose-${VERSION}" || exit 1
+mkdir -p offline
+cp "../cloudfibo-compose-${VERSION}.tar" offline/ || exit 1
 chmod +x ./deploy.sh
-./deploy.sh --public-origin "https://localhost:8443" --gateway-https-port 8443
+# 将域名替换为实际访问 IP 或域名。
+./deploy.sh --public-origin "https://cloudfibo.example.com:8443" \
+  --gateway-https-port 8443 \
+  --offline-images "offline/cloudfibo-compose-${VERSION}.tar"
 ```
 
-脚本会生成随机凭据与运行配置、准备本地 HTTPS 证书、拉取镜像、启动服务并执行健康检查。完成后访问：
+脚本生成运行配置、随机凭据和 HTTPS 证书，导入离线镜像并启动服务，安装过程中不拉取远程镜像。完成后访问 `https://<服务器 IP 或域名>:8443/`，配置可信许可证验签公钥并导入有效 License 后启用业务访问。
 
-```text
-https://<服务器 IP 或域名>:8443/
-```
+本版已完成 Rocky Linux 9.7 x86_64 空库安装、登录/API/浏览器检查，以及保留数据卷的容器冷重建；跨版本数据库升级需要单独验证。
 
 ## License
 

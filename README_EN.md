@@ -73,23 +73,33 @@ Exact resource and lifecycle-operation coverage depends on the CloudFibo version
 
 ## Quick Start
 
-CloudFibo provides a Docker Compose deployment package. Release artifacts are published through GitHub Releases and mirrored to Alibaba Cloud OSS.
+Current verified offline build: **v3.5.5-build.2026121202** (2026-12-12), available from Alibaba Cloud OSS:
 
+- [Wiki](https://github.com/happygnip/cloudfibo/wiki)
 - [Docker Compose deployment guide](docs/DEPLOYMENT.md) (Chinese)
-- [v3.3.5-build.2026070801 offline image archive](https://cloudfibo-release.oss-cn-beijing.aliyuncs.com/compose/3.3.5/v3.3.5-build.2026070801/cloudfibo-compose-v3.3.5-build.2026070801.tar)
+- [Deployment directory archive](https://cloudfibo-release.oss-cn-beijing.aliyuncs.com/compose/3.5.5/v3.5.5-build.2026121202/cloudfibo-compose-v3.5.5-build.2026121202.tar.gz)
+- [Offline image archive, approximately 2.6 GiB](https://cloudfibo-release.oss-cn-beijing.aliyuncs.com/compose/3.5.5/v3.5.5-build.2026121202/cloudfibo-compose-v3.5.5-build.2026121202.tar)
+- [Image list](https://cloudfibo-release.oss-cn-beijing.aliyuncs.com/compose/3.5.5/v3.5.5-build.2026121202/cloudfibo-compose-v3.5.5-build.2026121202-images.txt) · [SHA-256 checksums](https://cloudfibo-release.oss-cn-beijing.aliyuncs.com/compose/3.5.5/v3.5.5-build.2026121202/cloudfibo-compose-v3.5.5-build.2026121202-SHA256SUMS.txt)
+
+Download all four release files to one directory. Install Docker Engine, the Compose plugin, and OpenSSL beforehand; Docker installation media is separate from this application bundle.
 
 ```bash
-# Download and extract cloudfibo-compose-<version>.tar.gz from a Release or OSS.
-cd deploy/docker-compose
+VERSION=v3.5.5-build.2026121202
+sha256sum -c "cloudfibo-compose-${VERSION}-SHA256SUMS.txt" || exit 1
+tar -xzf "cloudfibo-compose-${VERSION}.tar.gz" || exit 1
+cd "cloudfibo-compose-${VERSION}" || exit 1
+mkdir -p offline
+cp "../cloudfibo-compose-${VERSION}.tar" offline/ || exit 1
 chmod +x ./deploy.sh
-./deploy.sh --public-origin "https://localhost:8443" --gateway-https-port 8443
+# Replace the hostname with the address users will actually access.
+./deploy.sh --public-origin "https://cloudfibo.example.com:8443" \
+  --gateway-https-port 8443 \
+  --offline-images "offline/cloudfibo-compose-${VERSION}.tar"
 ```
 
-After deployment, open:
+The script generates runtime configuration, random credentials, and HTTPS certificates, imports the offline images, and starts the services without pulling remote images. Open `https://<server-ip-or-domain>:8443/`, configure the trusted license verification public key, and import a valid license to enable business access.
 
-```text
-https://<server-ip-or-domain>:8443/
-```
+This build passed a fresh installation, login/API/browser checks, and container recreation with persistent volumes on Rocky Linux 9.7 x86_64. Cross-version database upgrades require separate validation.
 
 ## License
 
